@@ -10,10 +10,11 @@ This build has sound but **no cheats** (to free FPGA resources) and no `analogiz
 **SNAC:** two SNES pads, always on, together with the Pocket/Dock controls (player 1 data on bank0[4], player 2 on bank0[5]).
 Build: `ANALOGIZER=1 sh tools/build_pocket.sh` (`SEED=n` for another fitter seed). Bench: `sim/analogizer/tb_snes_pad.sv`.
 
-## Install
-1. Install the original core 1.0.0 and build the game files as its README says. Keep a copy of `Cores/Chainy.Model1`.
-2. Take `model1-analogizer-test-seedN` (the seed with the best timing) from the `analogizer` workflow in GitHub Actions and copy it over the SD card.
-3. Set the Analogizer output switches as for RGBS. Restore your copy to go back.
+## Installation
+The core is `RndMnkIII.Model1_Analogizer` and installs beside the original one.
+1. Take `Model1-Analogizer-seedN-SD` (the seed with the best timing) from the `analogizer` workflow in GitHub Actions and copy its contents to the root of the SD card.
+2. Put your MAME ZIPs in `Assets/segamodel1/common/` and run `python build_roms.py Assets/segamodel1/common` from the root of the card. Game files already built for the original core are shared.
+3. Set the Analogizer's output switches for RGBS.
 
 ## Video
 `m1_scan15_pocket.sv` turns 496x384 (23.5 kHz, 57.59 Hz) into 480 visible lines in two fields (4:5 blend),

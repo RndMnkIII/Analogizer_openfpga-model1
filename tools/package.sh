@@ -1,29 +1,29 @@
 #!/bin/sh
 # Assemble the SD card layout in build/sdcard/ from core/:
-#   Cores/Chainy.Model1/              core JSONs, bitstream.rbf_r, icon.bin, info.txt, updaters.json (the
+#   Cores/RndMnkIII.Model1_Analogizer/              core JSONs, bitstream.rbf_r, icon.bin, info.txt, updaters.json (the
 #                                     plugin that builds the game files, which pupdate offers when the core
 #                                     is first installed, and the AI tools the core was built with)
 #   Platforms/segamodel1.json             platform definition
 #   Platforms/_images/segamodel1.bin      platform image
-#   Assets/segamodel1/Chainy.Model1/      per game "<name>.json" (what the file browser shows: which files the
+#   Assets/segamodel1/RndMnkIII.Model1_Analogizer/      per game "<name>.json" (what the file browser shows: which files the
 #                                     game takes)
 #   Assets/segamodel1/common/             per game <game>.m1g (the description: which ROM file goes where, the
 #                                     game's configuration; tools/gamefile.py), <game>_input.bin (the input
 #                                     rules, where the game has some) and <game>.bin, the game's memory image
 #                                     (tools/build_roms.py from the user's own MAME set; never part of a
 #                                     release - the users make it with the plugin or that script)
-#   Presets/Chainy.Model1/            per game the key names (Input/) and, where it differs, the core menu
+#   Presets/RndMnkIII.Model1_Analogizer/            per game the key names (Input/) and, where it differs, the core menu
 #                                     (Interact/)
 # Copy the contents of build/sdcard/ onto the root of the Pocket's SD card (tools/deploy.sh).
 # RELEASE=1: the release package - no game images (<game>.bin: ROM data, the users make them with the plugin) and no
 # saves (an update unpacked over a card must not replace anybody's; the plugin makes the empty ones, from the
-# descriptions' "savefile=" lines); build/release/Chainy.Model1_<version>.zip with core.json's version.
+# descriptions' "savefile=" lines); build/release/RndMnkIII.Model1_Analogizer_<version>.zip with core.json's version.
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 local=${M1_LOCAL:-$(cd "$root/.." && pwd)/openfpga-model1-local}   # MAME, ROM sets, references (outside the repository)
 core="$root/core"
 out=${OUT:-"$root/build/sdcard"}       # (OUT=<dir>: somewhere else, to look at a package before it replaces the last one)
-name="Chainy.Model1"
+name="RndMnkIII.Model1_Analogizer"
 
 [ -f "$core/output/bitstream.rbf_r" ] || { echo "core/output/bitstream.rbf_r is missing: run tools/build_pocket.sh"; exit 1; }
 # the games: every games/<game>/roms.json whose set is in mame/roms (GAMES="vr vf" to choose)

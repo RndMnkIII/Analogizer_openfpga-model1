@@ -1,0 +1,29 @@
+# Full SD card package around the bitstream of an earlier "analogizer" run (no recompile)
+name: package
+on:
+  push:
+    branches: [package]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: model1-analogizer-test-seed5
+          run-id: 52583243824
+          github-token: ${{ github.token }}
+          path: built
+      - name: Package
+        run: |
+          mkdir -p core/output
+          cp built/Cores/Chainy.Model1/bitstream.rbf_r core/output/
+          GAMES="vr vformula vf swa wingwar" RELEASE=1 CHEATS=0 sh tools/package.sh
+          cp tools/build_roms.py build/sdcard/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RndMnkIII.Model1_Analogizer-SD
+          path: build/sdcard/
