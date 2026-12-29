@@ -21,10 +21,9 @@ jobs:
         run: |
           mkdir -p core/output
           cp built/Cores/Chainy.Model1/bitstream.rbf_r core/output/
-          cp built/Cores/Chainy.Model1/core.json core/core.json
           GAMES="vr vformula vf swa wingwar" RELEASE=1 CHEATS=0 sh tools/package.sh
           cp tools/build_roms.py build/sdcard/
       - uses: actions/upload-artifact@v4
         with:
-          name: Model1-Analogizer-seed5-SD
+          name: RndMnkIII.Model1_Analogizer-SD
           path: build/sdcard/

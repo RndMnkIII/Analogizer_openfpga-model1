@@ -21,20 +21,14 @@ jobs:
         run: ANALOGIZER=1 SEED=${{ matrix.seed }} sh tools/build_pocket.sh
       - name: Failing timing paths
         run: docker run --rm -v "$PWD:/build" -w /build/core/src/fpga raetro/quartus:pocket quartus_sta -t /build/tools/report_paths.tcl
-      - name: Test package
+      - name: SD package
         run: |
-          mkdir -p pkg/Cores/Chainy.Model1
-          cp core/output/bitstream.rbf_r pkg/Cores/Chainy.Model1/
-          python - <<'PY'
-          import json
-          c = json.load(open('core/core.json'))
-          c['core']['framework']['hardware']['cartridge_adapter'] = 0
-          json.dump(c, open('pkg/Cores/Chainy.Model1/core.json', 'w'), indent=4)
-          PY
+          GAMES="vr vformula vf swa wingwar" RELEASE=1 CHEATS=0 sh tools/package.sh
+          cp tools/build_roms.py build/sdcard/
       - uses: actions/upload-artifact@v4
         with:
-          name: model1-analogizer-test-seed${{ matrix.seed }}
-          path: pkg/
+          name: Model1-Analogizer-seed${{ matrix.seed }}-SD
+          path: build/sdcard/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

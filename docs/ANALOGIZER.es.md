@@ -11,9 +11,10 @@ Esta build tiene sonido pero va **sin trucos** (para liberar recursos de la FPGA
 Compilar: `ANALOGIZER=1 sh tools/build_pocket.sh` (`SEED=n` para otra semilla del fitter). Banco: `sim/analogizer/tb_snes_pad.sv`.
 
 ## Instalación
-1. Instala el core original 1.0.0 y genera los juegos como indica su README. Guarda una copia de `Cores/Chainy.Model1`.
-2. Descarga `model1-analogizer-test-seedN` (la semilla con mejores tiempos) del workflow `analogizer` de GitHub Actions y cópialo sobre la SD.
-3. Pon los interruptores de salida del Analogizer como para RGBS. Para volver, restaura la copia.
+El core es `RndMnkIII.Model1_Analogizer` y se instala junto al original.
+1. Descarga `Model1-Analogizer-seedN-SD` (la semilla con mejores tiempos) del workflow `analogizer` de GitHub Actions y copia su contenido en la raíz de la SD.
+2. Pon tus ZIP de MAME en `Assets/segamodel1/common/` y ejecuta `python build_roms.py Assets/segamodel1/common` desde la raíz de la tarjeta. Los juegos ya generados para el core original se comparten.
+3. Pon los interruptores de salida del Analogizer como para RGBS.
 
 ## Vídeo
 `m1_scan15_pocket.sv` convierte 496x384 (23,5 kHz, 57,59 Hz) en 480 líneas visibles en dos campos (mezcla 4:5),

@@ -13,6 +13,6 @@ src="$root/build/sdcard"
 # slow and the game archives rarely change); saves only where the card has none yet
 python "$root/tools/card_sync.py" "$src" "$card" --saves
 sync
-cmp -s "$src/Cores/Chainy.Model1/bitstream.rbf_r" "$card/Cores/Chainy.Model1/bitstream.rbf_r"
+cmp -s "$src/Cores/RndMnkIII.Model1_Analogizer/bitstream.rbf_r" "$card/Cores/RndMnkIII.Model1_Analogizer/bitstream.rbf_r"
 echo "Deployed to $card:"
 (cd "$src" && find . -type f | sed 's|^\./|  |' | sort)

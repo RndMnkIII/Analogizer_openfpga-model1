@@ -160,7 +160,7 @@ def main():
     with open(out, "wb") as o:
         o.write(m1g)
     print(f"{len(m1g)} bytes, {(len(m1g) - 12) // 32} entries, {out}")
-    # the instance JSON the Pocket's file browser shows (Assets/segamodel1/Chainy.Model1/): which
+    # the instance JSON the Pocket's file browser shows (Assets/segamodel1/RndMnkIII.Model1_Analogizer/): which
     # files of Assets/segamodel1/common this game's data slots take (core/data.json). The saves are
     # named here too (Saves/segamodel1/common/<name>.eep, .sav): without their names the Pocket never
     # wrote a save of this core back (found 2026-11-22; jotego's arcade cores name them the same way).

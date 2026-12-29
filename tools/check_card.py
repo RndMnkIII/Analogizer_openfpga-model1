@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check the Pocket's SD card (or a package directory) for this core before the user plays: every game (instance
-JSON) of every Model 1 core folder (Cores/Chainy.Model1*) against that core's data.json, by the rules of Analogue's
+JSON) of every Model 1 core folder (Cores/RndMnkIII.Model1_Analogizer*) against that core's data.json, by the rules of Analogue's
 data.json / instance JSON docs (read 2026-11-22):
 
   - a nonvolatile slot is written back on Quit / power off / sleep ONLY into the file it was loaded from, with the
@@ -22,9 +22,9 @@ PLATFORM = "segamodel1"
 def main():
     card = sys.argv[1] if len(sys.argv) > 1 else "J:/"
     bad = 0
-    cores = sorted(c for c in os.listdir(os.path.join(card, "Cores")) if c.startswith("Chainy.Model1"))
+    cores = sorted(c for c in os.listdir(os.path.join(card, "Cores")) if c.startswith("RndMnkIII.Model1_Analogizer"))
     if not cores:
-        print("no Chainy.Model1* core on", card)
+        print("no RndMnkIII.Model1_Analogizer* core on", card)
         return 1
     for core in cores:
         data = json.load(open(os.path.join(card, "Cores", core, "data.json"), encoding="utf-8"))

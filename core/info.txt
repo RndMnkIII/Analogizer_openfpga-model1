@@ -1,12 +1,15 @@
 Sega Model 1 for the Analogue Pocket: Virtua Racing,
 Virtua Formula, Virtua Fighter, Star Wars Arcade, Wing War.
 
+Analogizer version by RndMnkIII, from Chainy's core:
+RGBS 15 kHz and two SNES pads on SNAC. No cheats.
+
 The game files are built from your own MAME ROM sets
-by the "Sega Model 1 ROMs" plugin (pupdate, Pocket Sync):
-github.com/dennisbohn/pocket-plugin-model1
+with build_roms.py, in this package.
 
 Test menu: core menu, "Test button". In it: B select, A enter.
 
 Not a 1:1 replica of the hardware: partly based on MAME's
 interpretation of the board, and checked against MAME.
 github.com/dennisbohn/openfpga-model1
+github.com/RndMnkIII/Analogizer_openfpga-model1

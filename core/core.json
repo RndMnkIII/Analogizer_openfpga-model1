@@ -5,12 +5,12 @@
             "platform_ids": [
                 "segamodel1"
             ],
-            "shortname": "Model1",
+            "shortname": "Model1_Analogizer",
             "description": "Sega Model 1 arcade board: Virtua Racing, Virtua Formula, Virtua Fighter, Star Wars Arcade, Wing War",
-            "author": "Chainy",
-            "url": "https://github.com/dennisbohn/openfpga-model1",
+            "author": "RndMnkIII",
+            "url": "https://github.com/RndMnkIII/Analogizer_openfpga-model1",
             "version": "1.0.0",
-            "date_release": "2026-12-06"
+            "date_release": "2026-12-29"
         },
         "framework": {
             "target_product": "Analogue Pocket",
@@ -22,7 +22,7 @@
             },
             "hardware": {
                 "link_port": false,
-                "cartridge_adapter": -1
+                "cartridge_adapter": 0
             }
         },
         "cores": [
