@@ -23,7 +23,11 @@ cp rtl/m68u/m68u_*.mem "$fpga/"
 python tools/geo_ucode.py > /dev/null
 python tools/g3d_sortedge_ucode.py > /dev/null
 cp build/geo/geo_*.mem build/geo/g3d_div255.mem rtl/g3d/g3d_sortedge_ucode.mem "$fpga/"
-python tools/mpeg_hw.py rtl > /dev/null && cp rtl/dsb/mpeg_tab.mem "$fpga/"
+# mpeg_hw.py needs MAME's source to remake the table; without it the committed one is used
+python tools/mpeg_hw.py rtl > /dev/null 2>&1 || echo "Using the committed rtl/dsb/mpeg_tab.mem"
+cp rtl/dsb/mpeg_tab.mem "$fpga/"
+# SEED=n: another fitter seed than the project's (for timing)
+[ -z "$SEED" ] || sed -i "s/^\(set_global_assignment -name SEED\) .*/\1 $SEED/" "$fpga/ap_core.qsf"
 {
     echo '// Build options of the Model 1 core, written by tools/build_pocket.sh (NOSOUND=1: M1_NO_SOUND).'
     if [ -n "$NOSOUND" ]; then echo '`define M1_NO_SOUND'; fi
