@@ -1,4 +1,4 @@
-# Test build: Analogizer RGBS 15 kHz (no sound, no cheats)
+# Test builds: Analogizer RGBS 15 kHz, without cheats; with and without the sound board
 name: analogizer
 on:
   push:
@@ -10,11 +10,19 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variant: nosound, nosound: "1" }
+          - { variant: sound, nosound: "" }
     steps:
       - uses: actions/checkout@v4
+      # tools/mpeg_hw.py needs numpy to make the MPEG tables of the sound build
+      - run: pip install --break-system-packages numpy
       - name: Compile
-        run: ANALOGIZER=1 NOSOUND=1 sh tools/build_pocket.sh
+        run: ANALOGIZER=1 NOSOUND=${{ matrix.nosound }} sh tools/build_pocket.sh
       - name: Failing timing paths
         run: docker run --rm -v "$PWD:/build" -w /build/core/src/fpga raetro/quartus:pocket quartus_sta -t /build/tools/report_paths.tcl
       - name: Test package
@@ -29,12 +37,12 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: model1-analogizer-test
+          name: model1-analogizer-test-${{ matrix.variant }}
           path: pkg/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reports
+          name: reports-${{ matrix.variant }}
           path: |
             build/quartus.log
             core/src/fpga/output_files/*.summary
