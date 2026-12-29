@@ -1,4 +1,4 @@
-# Test builds: Analogizer RGBS 15 kHz with sound, without cheats; one per fitter seed
+# Test builds: Analogizer RGBS 15 kHz with sound and SNES SNAC, without cheats; one per fitter seed
 name: analogizer
 on:
   push:

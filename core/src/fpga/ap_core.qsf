@@ -786,6 +786,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../../../rtl/m1/m1_cheat.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../../rtl/m1/m1_log.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../../rtl/m1/m1_sys.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../../rtl/analogizer/m1_scan15_pocket.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../rtl/analogizer/m1_snes_pad.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../../rtl/analogizer/m1_analogizer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../../rtl/m1/m1_pocket.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../../third_party/sega-model1-mister/rtl/video/m1_tile_decode.sv

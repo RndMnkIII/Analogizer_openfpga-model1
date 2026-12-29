@@ -240,21 +240,28 @@ assign bridge_endian_little = 0;
 wire        an_ce, an_de, an_vblank;
 wire [23:0] an_rgb;
 wire [7:0]  an_bank1, an_bank2, an_bank3;
+wire [15:0] an_snac1, an_snac2;
+wire        an_clk2;
+// SNES pads on SNAC play together with the Pocket's own controls
+wire [31:0] m1_cont1_key = {cont1_key[31:16], cont1_key[15:0] | an_snac1};
+wire [31:0] m1_cont2_key = {cont2_key[31:16], cont2_key[15:0] | an_snac2};
 assign cart_tran_bank3 = an_bank3;
 assign cart_tran_bank3_dir = 1'b1;
 assign cart_tran_bank2 = an_bank2;
 assign cart_tran_bank2_dir = 1'b1;
 assign cart_tran_bank1 = an_bank1;
 assign cart_tran_bank1_dir = 1'b1;
-assign cart_tran_bank0 = 4'hz;          // SNAC inputs, unused: never driven
+assign cart_tran_bank0 = 4'hz;          // SNAC data inputs: never driven
 assign cart_tran_bank0_dir = 1'b0;
-assign cart_tran_pin30 = 1'bz;
-assign cart_tran_pin30_dir = 1'b0;
+assign cart_tran_pin30 = an_clk2;       // SNAC: player 2's clock
+assign cart_tran_pin30_dir = 1'b1;
 assign cart_pin30_pwroff_reset = 1'b1;
 assign cart_tran_pin31 = 1'bz;
 assign cart_tran_pin31_dir = 1'b0;
 
 `else
+wire [31:0] m1_cont1_key = cont1_key;
+wire [31:0] m1_cont2_key = cont2_key;
 // cart is unused, so set all level translators accordingly
 // directions are 0:IN, 1:OUT
 assign cart_tran_bank3 = 8'hzz;
@@ -616,10 +623,10 @@ m1_pocket m1 (
     .t_err              ( target_dataslot_err ),
     .dt_addr            ( m1_dt_addr ),
     .dt_q               ( datatable_q ),
-    .cont1_key          ( cont1_key ),
+    .cont1_key          ( m1_cont1_key ),
     .cont1_joy          ( cont1_joy ),
     .cont1_trig         ( cont1_trig ),
-    .cont2_key          ( cont2_key ),
+    .cont2_key          ( m1_cont2_key ),
     .cont2_joy          ( cont2_joy ),
     .dram_a             ( dram_a ),
     .dram_ba            ( dram_ba ),
@@ -690,6 +697,7 @@ m1_pocket m1 (
 m1_analogizer #(.RING(16)) analogizer (
     .clk(clk_74a), .rst_n(sdram_pll_locked),
     .ce_pix(an_ce), .de(an_de), .vblank(an_vblank), .rgb(an_rgb),
+    .bank0_in(cart_tran_bank0), .snac1_key(an_snac1), .snac2_key(an_snac2), .snac_clk2(an_clk2),
     .bank1(an_bank1), .bank2(an_bank2), .bank3(an_bank3)
 );
 `endif

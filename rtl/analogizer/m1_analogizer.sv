@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Analogizer output for openfpga-model1: RGBS, 15 kHz interlaced (test build).
-// Fixed output: no analogizer.bin, no SNAC yet.
+// Analogizer output for openfpga-model1: RGBS, 15 kHz interlaced (test build),
+// and two SNES pads on SNAC (m1_snes_pad). Fixed setup: no analogizer.bin.
 //
 //   RING = 16  262/263 lines a field, 15.12 kHz   (16 M10K)
 //   RING = 24  268/269 lines a field, 15.46 kHz
@@ -16,6 +16,11 @@ module m1_analogizer #(parameter int unsigned RING = 16) (
     input  wire        de,
     input  wire        vblank,
     input  wire [23:0] rgb,
+
+    input  wire [7:4]  bank0_in,       // SNAC data
+    output wire [15:0] snac1_key,      // SNES pads, in cont_key order
+    output wire [15:0] snac2_key,
+    output wire        snac_clk2,      // pin30: player 2's clock
 
     output wire [7:0]  bank1,
     output wire [7:0]  bank2,
@@ -60,6 +65,12 @@ module m1_analogizer #(parameter int unsigned RING = 16) (
 
     assign bank3 = {r, cs, 1'b1};                  // R, composite sync, -
     assign bank2 = {b[0], blank_n, g};
-    assign bank1 = {2'b00, dac_clk, b[5:1]};       // [7:6] SNAC outputs, idle
+    wire snac_lat, snac_clk;
+    m1_snes_pad pads (
+        .clk(clk), .rst_n(rst_n), .lat(snac_lat), .sclk(snac_clk),
+        .d1(bank0_in[4]), .d2(bank0_in[5]), .p1_key(snac1_key), .p2_key(snac2_key));
+
+    assign bank1 = {snac_lat, snac_clk, dac_clk, b[5:1]};
+    assign snac_clk2 = snac_clk;
 endmodule
 `default_nettype wire

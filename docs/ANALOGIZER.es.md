@@ -2,14 +2,17 @@
 
 [English](ANALOGIZER.md)
 
-**Estado: solo simulado. Todavía sin compilar con Quartus ni probar en hardware.**
+**Estado: compila con Quartus pero todavía no cumple tiempos. Sin probar en hardware.**
 
 RGBS entrelazado a 15 kHz por Analogizer. La pantalla de la Pocket no cambia.
-Esta primera build va **sin sonido y sin trucos** (para liberar recursos de la FPGA), sin SNAC y sin `analogizer.bin`.
+Esta build tiene sonido pero va **sin trucos** (para liberar recursos de la FPGA) y sin `analogizer.bin`.
+
+**SNAC:** dos mandos de SNES, siempre activos, junto con los controles de la Pocket/Dock (datos del jugador 1 en bank0[4], del 2 en bank0[5]).
+Compilar: `ANALOGIZER=1 sh tools/build_pocket.sh` (`SEED=n` para otra semilla del fitter). Banco: `sim/analogizer/tb_snes_pad.sv`.
 
 ## Instalación
 1. Instala el core original 1.0.0 y genera los juegos como indica su README. Guarda una copia de `Cores/Chainy.Model1`.
-2. Descarga `model1-analogizer-test` del workflow `analogizer` de GitHub Actions y cópialo sobre la SD.
+2. Descarga `model1-analogizer-test-seedN` (la semilla con mejores tiempos) del workflow `analogizer` de GitHub Actions y cópialo sobre la SD.
 3. Pon los interruptores de salida del Analogizer como para RGBS. Para volver, restaura la copia.
 
 ## Vídeo
