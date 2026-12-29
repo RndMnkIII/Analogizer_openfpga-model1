@@ -6,6 +6,8 @@
 
 `default_nettype none
 
+`include "m1_build.vh"
+
 module core_top (
 
 //
@@ -233,6 +235,26 @@ assign port_ir_rx_disable = 1;
 // bridge endianness
 assign bridge_endian_little = 0;
 
+`ifdef M1_ANALOGIZER
+// Analogizer on the cartridge port (rtl/analogizer/m1_analogizer.sv): RGBS 15 kHz
+wire        an_ce, an_de, an_vblank;
+wire [23:0] an_rgb;
+wire [7:0]  an_bank1, an_bank2, an_bank3;
+assign cart_tran_bank3 = an_bank3;
+assign cart_tran_bank3_dir = 1'b1;
+assign cart_tran_bank2 = an_bank2;
+assign cart_tran_bank2_dir = 1'b1;
+assign cart_tran_bank1 = an_bank1;
+assign cart_tran_bank1_dir = 1'b1;
+assign cart_tran_bank0 = 4'hz;          // SNAC inputs, unused: never driven
+assign cart_tran_bank0_dir = 1'b0;
+assign cart_tran_pin30 = 1'bz;
+assign cart_tran_pin30_dir = 1'b0;
+assign cart_pin30_pwroff_reset = 1'b1;
+assign cart_tran_pin31 = 1'bz;
+assign cart_tran_pin31_dir = 1'b0;
+
+`else
 // cart is unused, so set all level translators accordingly
 // directions are 0:IN, 1:OUT
 assign cart_tran_bank3 = 8'hzz;
@@ -248,6 +270,7 @@ assign cart_tran_pin30_dir = 1'bz;
 assign cart_pin30_pwroff_reset = 1'b0;  // hardware can control this
 assign cart_tran_pin31 = 1'bz;      // input
 assign cart_tran_pin31_dir = 1'b0;  // input
+`endif
 
 // link port is unused, set to input only to be safe
 // each bit may be bidirectional in some applications
@@ -654,7 +677,22 @@ m1_pocket m1 (
     .audio_mclk         ( audio_mclk ),
     .audio_lrck         ( audio_lrck ),
     .audio_dac          ( audio_dac )
+`ifdef M1_ANALOGIZER
+    ,
+    .an_ce              ( an_ce ),
+    .an_de              ( an_de ),
+    .an_vblank          ( an_vblank ),
+    .an_rgb             ( an_rgb )
+`endif
 );
+
+`ifdef M1_ANALOGIZER
+m1_analogizer #(.RING(16)) analogizer (
+    .clk(clk_74a), .rst_n(sdram_pll_locked),
+    .ce_pix(an_ce), .de(an_de), .vblank(an_vblank), .rgb(an_rgb),
+    .bank1(an_bank1), .bank2(an_bank2), .bank3(an_bank3)
+);
+`endif
 
 ///////////////////////////////////////////////
 

@@ -27,6 +27,8 @@ python tools/mpeg_hw.py rtl > /dev/null && cp rtl/dsb/mpeg_tab.mem "$fpga/"
 {
     echo '// Build options of the Model 1 core, written by tools/build_pocket.sh (NOSOUND=1: M1_NO_SOUND).'
     if [ -n "$NOSOUND" ]; then echo '`define M1_NO_SOUND'; fi
+    # ANALOGIZER=1: RGBS 15 kHz on the Analogizer, without cheats to make room
+    if [ -n "$ANALOGIZER" ]; then echo '`define M1_ANALOGIZER'; echo '`define M1_NO_CHEATS'; fi
 } > "$fpga/m1_build.vh"
 if [ -n "$NOSOUND" ]; then echo "Build without the sound board (NOSOUND)"; fi
 if command -v cygpath >/dev/null 2>&1; then mount=$(cygpath -w "$root"); else mount=$root; fi
@@ -48,4 +50,4 @@ awk '/^Type/ { split($0, t, "Model "); split(t[2], k, " ") }
      END { for (c in min) printf "Worst %-22s: %s ns (%s)%s\n", c, min[c], at[c], min[c] < 0 ? "  <-- TIMING FAILED" : "" }' \
     "$fpga/output_files/ap_core.sta.summary"
 # the overview graphic of the FPGA's resources (docs/resources.svg from this build)
-python tools/make_budget_svg.py | tail -3
+[ -n "$ANALOGIZER" ] || python tools/make_budget_svg.py | tail -3

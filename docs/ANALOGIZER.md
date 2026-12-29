@@ -1,0 +1,33 @@
+# Analogizer support (test build)
+
+[Español](ANALOGIZER.es.md)
+
+**Status: simulated only. Not yet compiled with Quartus nor tried on hardware.**
+
+RGBS, 15 kHz interlaced, on the Analogizer. The Pocket screen is unchanged.
+This first build has **no sound and no cheats** (to free FPGA resources), no SNAC and no `analogizer.bin`.
+
+## Install
+1. Install the original core 1.0.0 and build the game files as its README says. Keep a copy of `Cores/Chainy.Model1`.
+2. Take `model1-analogizer-test` from the `analogizer` workflow in GitHub Actions and copy it over the SD card.
+3. Set the Analogizer output switches as for RGBS. Restore your copy to go back.
+
+## Video
+`m1_scan15_pocket.sv` turns 496x384 (23.5 kHz, 57.59 Hz) into 480 visible lines in two fields (4:5 blend),
+with no frame buffer. Two fields last exactly two native frames.
+
+| RING | lines per field | line rate | M10K (expected) | D_PX |
+|---|---|---|---|---|
+| 16 (used) | 262/263 | 15.12 kHz | 16 | 5750 |
+| 24 | 268/269 | 15.46 kHz | 24 to 32 | 9250 |
+| 32 | 273/274 | 15.75 kHz | 32 | 12750 |
+
+The Pocket raster has less vertical blank than MiSTer's, so 15.75 kHz needs a longer ring.
+Some TVs may not lock at 15.12 kHz. Field pairing to the 3D image cadence is off.
+
+## Simulation
+`sim/analogizer/run_scan15.sh [RING] [MODE]`. All three rows pass over 40 frames with no pixel mismatches.
+The pin module `m1_analogizer.sv` is not covered by that bench.
+
+## Credits
+Converter by retrorepair, carried by alphanu1's sega-model1-mister (GPL-3.0-or-later).

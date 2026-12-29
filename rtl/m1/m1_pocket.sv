@@ -107,6 +107,15 @@ module m1_pocket (
     output wire         audio_mclk,
     output wire         audio_lrck,
     output wire         audio_dac
+
+`ifdef M1_ANALOGIZER
+    ,
+    // the native picture, for the Analogizer 15 kHz converter (rtl/analogizer)
+    output wire         an_ce,
+    output wire         an_de,
+    output wire         an_vblank,
+    output wire [23:0]  an_rgb
+`endif
 );
   // ------------------------------------------------------------------ the image
   reg         ld_valid = 1'b0;
@@ -839,6 +848,13 @@ module m1_pocket (
 `endif
   wire [26:0] dot = {vs && !vs_d, hs && !hs_d, de, !de ? (de_d ? endline : 24'd0) :
                      show_txt ? txt_rgb : rgb};
+
+`ifdef M1_ANALOGIZER
+  assign an_ce     = ce_pix;
+  assign an_de     = de;
+  assign an_vblank = vb;
+  assign an_rgb    = show_txt ? txt_rgb : rgb;
+`endif
 
   wire [26:0] dot_q;
   wire        dot_empty;

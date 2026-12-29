@@ -1,0 +1,38 @@
+# Test build: Analogizer RGBS 15 kHz (no sound, no cheats)
+name: analogizer
+on:
+  push:
+    branches: [analogizer]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: ANALOGIZER=1 NOSOUND=1 sh tools/build_pocket.sh
+      - name: Test package
+        run: |
+          mkdir -p pkg/Cores/Chainy.Model1
+          cp core/output/bitstream.rbf_r pkg/Cores/Chainy.Model1/
+          python - <<'PY'
+          import json
+          c = json.load(open('core/core.json'))
+          c['core']['framework']['hardware']['cartridge_adapter'] = 0
+          json.dump(c, open('pkg/Cores/Chainy.Model1/core.json', 'w'), indent=4)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model1-analogizer-test
+          path: pkg/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            build/quartus.log
+            core/src/fpga/output_files/*.summary
