@@ -7,7 +7,8 @@ third_party/sega-model1-mister/rtl/tgp/fp_add.sv orders its operands by magnitud
 smaller one in ONE stage. From registered operands that is 13.8 ns on the Pocket's
 5CEBA4F23C8, more than a 74.25 MHz clock allows. The copy made here has a register stage
 between the two, and its align shift is a multiplication (one of the FPGA's multiplier blocks in place of
-a barrel shifter in logic cells, 2026-12-03); nothing else is changed, so its results are the original's,
+a barrel shifter in logic cells, 2026-12-03); the exponent difference no longer waits for
+the magnitude compare; nothing else is changed, so its results are the original's,
 one clock later (sim/fpadd/tb_fpadd_eq.sv, tools/sim_fpadd.sh).
 The source stays in ref/ (GPL-3.0, as this project); this script documents the change exactly.
 """
@@ -122,12 +123,25 @@ NORM = '''  // THE NORMALISE SHIFT IS A MULTIPLICATION TOO (2026-12-03; not in t
 NORM_AS_MUL = os.environ.get("FPE_ADD_NORM", "0") == "1"
 
 
+# THE EXPONENT DIFFERENCE DOES NOT WAIT FOR THE COMPARE (2026-12-30, timing): a_ge needs the 24-bit significands,
+# but only when the exponents are equal, and then the difference is 0 either way round. So both subtractions
+# are made and the borrow picks one: the same value, without the compare in front of s0_shamt.
+OLD_DIFF = ("  assign exp_diff_full   = {1'b0, a_ge ? a_e_eff : b_e_eff}\n"
+            "                         - {1'b0, a_ge ? b_e_eff : a_e_eff};\n")
+NEW_DIFF = ("  logic [8:0] diff_ab, diff_ba;\n"
+            "  assign diff_ab         = {1'b0, a_e_eff} - {1'b0, b_e_eff};\n"
+            "  assign diff_ba         = {1'b0, b_e_eff} - {1'b0, a_e_eff};\n"
+            "  assign exp_diff_full   = diff_ab[8] ? diff_ba : diff_ab;\n")
+
+
 def main():
     s = open(SRC, encoding="utf-8").read()
     start = s.index("  // 3 extra low bits: guard, round, sticky.")
     end = s.index("  // ------------------------------------------------- stage B")
     assert "sA_small   <= small_aligned;" in s[start:end]
     s = s[:start] + NEW + s[end:]
+    assert s.count(OLD_DIFF) == 1
+    s = s.replace(OLD_DIFF, NEW_DIFF)
     if NORM_AS_MUL:
         old = "      shifted  = s1_sum << (lzc - 5'd1);\n"
         assert s.count(old) == 1

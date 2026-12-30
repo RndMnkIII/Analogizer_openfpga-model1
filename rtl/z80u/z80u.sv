@@ -511,7 +511,8 @@ module z80u_alu (
   logic       un_inc, cb, neg, a16, arith, logic_op, rot, daa;
   logic       d_a1, d_a2;
   logic [8:0] asum;
-  logic [7:0] rotq, mask;
+  logic [7:0] rotq, mask, oq;
+  logic       sel_oq;
 
   always_comb begin
     cb     = (alu == ALU_UN) && iset[0];
@@ -556,22 +557,29 @@ module z80u_alu (
     else        rotq = {IR[5] ? (!IR[4] && T[7]) : IR[4] ? F[0] : T[0], T[7:1]};
     mask = 8'd1 << IR[5:3];
 
-    q = asum[7:0];
+    // Everything but the adder's result, picked apart from it: whether it is wanted depends on the operation
+    // only (not on the data), so the adder's carry chain goes through one 2:1 multiplexer (timing).
+    sel_oq = logic_op || rot || (cb && IR[7:6] != 2'd0) ||
+             (alu == ALU_ACCOP && !iset[1] && (IR[5:3] == 3'd5 || IR[5:4] == 2'd3)) ||
+             alu == ALU_PASS || alu == ALU_PASS16 || alu == ALU_INF || alu == ALU_LDAI ||
+             alu == ALU_RXDM || alu == ALU_RXDA;
+    oq = 8'd0;
     if (logic_op) begin
       case (op3[1:0])
-        2'd0:    q = rfb & T;
-        2'd1:    q = rfb ^ T;
-        default: q = rfb | T;
+        2'd0:    oq = rfb & T;
+        2'd1:    oq = rfb ^ T;
+        default: oq = rfb | T;
       endcase
     end
-    if (rot) q = rotq;
-    if (cb && IR[7:6] != 2'd0) q = IR[6] ? (T | mask) : (T & ~mask);
-    if (cb && IR[7:6] == 2'd1) q = T & mask;
-    if (alu == ALU_ACCOP && !iset[1] && IR[5:3] == 3'd5) q = ~T;
-    if (alu == ALU_ACCOP && !iset[1] && IR[5:4] == 2'd3) q = T;
-    if (alu == ALU_PASS || alu == ALU_PASS16 || alu == ALU_INF || alu == ALU_LDAI) q = T;
-    if (alu == ALU_RXDM) q = IR[3] ? {T[3:0], rfb[3:0]} : {rfb[3:0], T[7:4]};
-    if (alu == ALU_RXDA) q = {rfb[7:4], IR[3] ? T[7:4] : T[3:0]};
+    if (rot) oq = rotq;
+    if (cb && IR[7:6] != 2'd0) oq = IR[6] ? (T | mask) : (T & ~mask);
+    if (cb && IR[7:6] == 2'd1) oq = T & mask;
+    if (alu == ALU_ACCOP && !iset[1] && IR[5:3] == 3'd5) oq = ~T;
+    if (alu == ALU_ACCOP && !iset[1] && IR[5:4] == 2'd3) oq = T;
+    if (alu == ALU_PASS || alu == ALU_PASS16 || alu == ALU_INF || alu == ALU_LDAI) oq = T;
+    if (alu == ALU_RXDM) oq = IR[3] ? {T[3:0], rfb[3:0]} : {rfb[3:0], T[7:4]};
+    if (alu == ALU_RXDA) oq = {rfb[7:4], IR[3] ? T[7:4] : T[3:0]};
+    q = sel_oq ? oq : asum[7:0];
 
     inh  = (alu == ALU_IRALU && IR[5:3] == 3'd7) || (cb && IR[7:6] == 2'd1);
     both = (alu == ALU_PASS16);
