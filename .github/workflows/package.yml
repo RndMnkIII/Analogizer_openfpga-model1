@@ -1,29 +1,35 @@
-# Full SD card package around the bitstream of an earlier "analogizer" run (no recompile)
-name: package
+# Keep the good builds: copy their CI artifacts into a draft release (drafts do not expire and are not public)
+name: keep-builds
 on:
   push:
     branches: [package]
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  package:
+  keep:
     runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: model1-analogizer-test-seed5
-          run-id: 52583243824
-          github-token: ${{ github.token }}
-          path: built
-      - name: Package
+      - name: Download, zip and store
         run: |
-          mkdir -p core/output
-          cp built/Cores/Chainy.Model1/bitstream.rbf_r core/output/
-          GAMES="vr vformula vf swa wingwar" RELEASE=1 CHEATS=0 sh tools/package.sh
-          cp tools/build_roms.py build/sdcard/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: RndMnkIII.Model1_Analogizer-SD
-          path: build/sdcard/
+          set -e
+          mkdir -p out
+          keep() { # run artifact zipname
+            gh run download "$1" -R "$R" -n "$2" -D "d/$3"
+            (cd "d/$3" && zip -qr "../../out/$3.zip" .)
+          }
+          keep 52619183168 RndMnkIII.Model1_Analogizer-SD      Model1_Analogizer-SNES-seed5-SD
+          keep 52583243824 reports-seed5                       reports-SNES-seed5
+          keep 52810586702 Model1-Analogizer-PSX-seed8-SD      Model1_Analogizer-PSX-seed8-SD
+          keep 52810586702 reports-seed8                       reports-PSX-seed8
+          (cd out && sha256sum *.zip > SHA256SUMS.txt)
+          cat out/SHA256SUMS.txt
+          printf '%s\n' \
+            '- SNES pads, seed 5: worst setup -0.170 ns, built at 2a048ad (run 52583243824; packaged by run 52619183168)' \
+            '- PSX pads, seed 8: worst setup -0.124 ns, built at 4ba83dc (run 52810586702)' \
+            '' 'Test builds: neither meets timing. / Builds de prueba: ninguna cumple tiempos.' > notes.md
+          gh release create good-builds-2026-12-30 out/* -R "$R" --draft --target ${{ github.sha }} \
+            --title "Good builds 2026-12-30 (backup)" --notes-file notes.md
