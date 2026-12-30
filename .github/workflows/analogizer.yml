@@ -1,4 +1,4 @@
-# Test builds: Analogizer RGBS 15 kHz with sound and PSX SNAC, without cheats; one per fitter seed
+# Test builds: Analogizer RGBS 15 kHz with sound and SNES SNAC, without cheats; one per fitter seed
 name: analogizer
 on:
   push:
@@ -18,18 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compile
-        run: ANALOGIZER=1 SNAC=psx SEED=${{ matrix.seed }} sh tools/build_pocket.sh
+        run: ANALOGIZER=1 SEED=${{ matrix.seed }} sh tools/build_pocket.sh
       - name: Failing timing paths
         run: docker run --rm -v "$PWD:/build" -w /build/core/src/fpga raetro/quartus:pocket quartus_sta -t /build/tools/report_paths.tcl
       - name: SD package
         run: |
-          sed -i 's/"shortname": "Model1_Analogizer"/"shortname": "Model1_Analogizer_PSX"/' core/core.json
-          sed -i 's/two SNES pads on SNAC/two PlayStation pads on SNAC/' core/info.txt
-          CORE_NAME=RndMnkIII.Model1_Analogizer_PSX GAMES="vr vformula vf swa wingwar" RELEASE=1 CHEATS=0 sh tools/package.sh
+          GAMES="vr vformula vf swa wingwar" RELEASE=1 CHEATS=0 sh tools/package.sh
           cp tools/build_roms.py build/sdcard/
       - uses: actions/upload-artifact@v4
         with:
-          name: Model1-Analogizer-PSX-seed${{ matrix.seed }}-SD
+          name: Model1-Analogizer-SNES-seed${{ matrix.seed }}-SD
           path: build/sdcard/
       - uses: actions/upload-artifact@v4
         if: always()
