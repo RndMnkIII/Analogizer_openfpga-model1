@@ -21,15 +21,17 @@ jobs:
             gh run download "$1" -R "$R" -n "$2" -D "d/$3"
             (cd "d/$3" && zip -qr "../../out/$3.zip" .)
           }
-          keep 52619183168 RndMnkIII.Model1_Analogizer-SD      Model1_Analogizer-SNES-seed5-SD
-          keep 52583243824 reports-seed5                       reports-SNES-seed5
-          keep 52810586702 Model1-Analogizer-PSX-seed8-SD      Model1_Analogizer-PSX-seed8-SD
-          keep 52810586702 reports-seed8                       reports-PSX-seed8
+          for s in 12 13 6; do
+            keep 52840270270 Model1-Analogizer-PSX-seed$s-SD Model1_Analogizer-PSX-timing-seed$s-SD
+            keep 52840270270 reports-seed$s                  reports-PSX-timing-seed$s
+          done
           (cd out && sha256sum *.zip > SHA256SUMS.txt)
           cat out/SHA256SUMS.txt
           printf '%s\n' \
-            '- SNES pads, seed 5: worst setup -0.170 ns, built at 2a048ad (run 52583243824; packaged by run 52619183168)' \
-            '- PSX pads, seed 8: worst setup -0.124 ns, built at 4ba83dc (run 52810586702)' \
-            '' 'Test builds: neither meets timing. / Builds de prueba: ninguna cumple tiempos.' > notes.md
-          gh release create good-builds-2026-12-30 out/* -R "$R" --draft --target ${{ github.sha }} \
-            --title "Good builds 2026-12-30 (backup)" --notes-file notes.md
+            'PSX pads, built at 93c430e (run 52840270270). All timing checks met.' \
+            '- seed 12: worst setup +0.269 ns (recommended)' \
+            '- seed 13: worst setup +0.095 ns' \
+            '- seed 6: worst setup +0.074 ns' \
+            '' 'Not tested on hardware yet. / Sin probar todavia en hardware.' > notes.md
+          gh release create timing-met-2026-12-30 out/* -R "$R" --draft --target ${{ github.sha }} \
+            --title "Timing-met builds 2026-12-30 (backup)" --notes-file notes.md
