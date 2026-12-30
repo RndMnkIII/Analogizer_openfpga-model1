@@ -21,17 +21,19 @@ jobs:
             gh run download "$1" -R "$R" -n "$2" -D "d/$3"
             (cd "d/$3" && zip -qr "../../out/$3.zip" .)
           }
-          for s in 12 13 6; do
-            keep 52840270270 Model1-Analogizer-PSX-seed$s-SD Model1_Analogizer-PSX-timing-seed$s-SD
-            keep 52840270270 reports-seed$s                  reports-PSX-timing-seed$s
+          for s in 2 12 1 11 14; do
+            keep 52850505134 Model1-Analogizer-SNES-seed$s-SD Model1_Analogizer-SNES-timing-seed$s-SD
+            keep 52850505134 reports-seed$s                   reports-SNES-timing-seed$s
           done
           (cd out && sha256sum *.zip > SHA256SUMS.txt)
           cat out/SHA256SUMS.txt
           printf '%s\n' \
-            'PSX pads, built at 93c430e (run 52840270270). All timing checks met.' \
-            '- seed 12: worst setup +0.269 ns (recommended)' \
-            '- seed 13: worst setup +0.095 ns' \
-            '- seed 6: worst setup +0.074 ns' \
+            'SNES pads, built at 909ea16 (run 52850505134). All timing checks met.' \
+            '- seed 2: worst setup +0.220 ns (recommended)' \
+            '- seed 12: +0.186 ns' \
+            '- seed 1: +0.157 ns' \
+            '- seed 11: +0.142 ns' \
+            '- seed 14: +0.083 ns (hold only +0.011 ns)' \
             '' 'Not tested on hardware yet. / Sin probar todavia en hardware.' > notes.md
-          gh release create timing-met-2026-12-30 out/* -R "$R" --draft --target ${{ github.sha }} \
-            --title "Timing-met builds 2026-12-30 (backup)" --notes-file notes.md
+          gh release create snes-timing-2026-12-31 out/* -R "$R" --draft --target ${{ github.sha }} \
+            --title "SNES timing-met builds 2026-12-31 (backup)" --notes-file notes.md
