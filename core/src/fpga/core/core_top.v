@@ -241,10 +241,29 @@ wire        an_ce, an_de, an_vblank;
 wire [23:0] an_rgb;
 wire [7:0]  an_bank1, an_bank2, an_bank3;
 wire [15:0] an_snac1, an_snac2;
-wire        an_clk2;
+wire        an_p30, an_p31, an_p31_oe;
+wire [15:0] an_stick1, an_stick2, an_trig1;
+`ifdef M1_SNAC_PSX
+// PlayStation pads on SNAC, together with the Pocket's own controls (rtl/analogizer/m1_psx_pad.sv)
+localparam  AN_SNAC_PSX = 1;
+wire [31:0] m1_cont1_key, m1_cont2_key, m1_cont1_joy, m1_cont2_joy;
+wire [15:0] m1_cont1_trig;
+m1_psx_merge merge1 (
+    .key(an_snac1), .stick(an_stick1), .trig(an_trig1),
+    .cont_key(cont1_key), .cont_joy(cont1_joy), .cont_trig(cont1_trig),
+    .o_key(m1_cont1_key), .o_joy(m1_cont1_joy), .o_trig(m1_cont1_trig));
+m1_psx_merge merge2 (
+    .key(an_snac2), .stick(an_stick2), .trig(16'h0000),
+    .cont_key(cont2_key), .cont_joy(cont2_joy), .cont_trig(16'h0000),
+    .o_key(m1_cont2_key), .o_joy(m1_cont2_joy), .o_trig());
+`else
 // SNES pads on SNAC play together with the Pocket's own controls
+localparam  AN_SNAC_PSX = 0;
 wire [31:0] m1_cont1_key = {cont1_key[31:16], cont1_key[15:0] | an_snac1};
 wire [31:0] m1_cont2_key = {cont2_key[31:16], cont2_key[15:0] | an_snac2};
+wire [31:0] m1_cont1_joy = cont1_joy, m1_cont2_joy = cont2_joy;
+wire [15:0] m1_cont1_trig = cont1_trig;
+`endif
 assign cart_tran_bank3 = an_bank3;
 assign cart_tran_bank3_dir = 1'b1;
 assign cart_tran_bank2 = an_bank2;
@@ -253,15 +272,17 @@ assign cart_tran_bank1 = an_bank1;
 assign cart_tran_bank1_dir = 1'b1;
 assign cart_tran_bank0 = 4'hz;          // SNAC data inputs: never driven
 assign cart_tran_bank0_dir = 1'b0;
-assign cart_tran_pin30 = an_clk2;       // SNAC: player 2's clock
+assign cart_tran_pin30 = an_p30;        // SNAC clock
 assign cart_tran_pin30_dir = 1'b1;
 assign cart_pin30_pwroff_reset = 1'b1;
-assign cart_tran_pin31 = 1'bz;
-assign cart_tran_pin31_dir = 1'b0;
+assign cart_tran_pin31 = an_p31_oe ? an_p31 : 1'bz;   // SNAC: PSX command
+assign cart_tran_pin31_dir = an_p31_oe;
 
 `else
 wire [31:0] m1_cont1_key = cont1_key;
 wire [31:0] m1_cont2_key = cont2_key;
+wire [31:0] m1_cont1_joy = cont1_joy, m1_cont2_joy = cont2_joy;
+wire [15:0] m1_cont1_trig = cont1_trig;
 // cart is unused, so set all level translators accordingly
 // directions are 0:IN, 1:OUT
 assign cart_tran_bank3 = 8'hzz;
@@ -624,10 +645,10 @@ m1_pocket m1 (
     .dt_addr            ( m1_dt_addr ),
     .dt_q               ( datatable_q ),
     .cont1_key          ( m1_cont1_key ),
-    .cont1_joy          ( cont1_joy ),
-    .cont1_trig         ( cont1_trig ),
+    .cont1_joy          ( m1_cont1_joy ),
+    .cont1_trig         ( m1_cont1_trig ),
     .cont2_key          ( m1_cont2_key ),
-    .cont2_joy          ( cont2_joy ),
+    .cont2_joy          ( m1_cont2_joy ),
     .dram_a             ( dram_a ),
     .dram_ba            ( dram_ba ),
     .dram_dq_o          ( dram_dq_o ),
@@ -694,10 +715,11 @@ m1_pocket m1 (
 );
 
 `ifdef M1_ANALOGIZER
-m1_analogizer #(.RING(16)) analogizer (
+m1_analogizer #(.RING(16), .SNAC_PSX(AN_SNAC_PSX)) analogizer (
     .clk(clk_74a), .rst_n(sdram_pll_locked),
     .ce_pix(an_ce), .de(an_de), .vblank(an_vblank), .rgb(an_rgb),
-    .bank0_in(cart_tran_bank0), .snac1_key(an_snac1), .snac2_key(an_snac2), .snac_clk2(an_clk2),
+    .bank0_in(cart_tran_bank0), .snac1_key(an_snac1), .snac2_key(an_snac2), .snac_p30(an_p30), .snac_p31(an_p31), .snac_p31_oe(an_p31_oe),
+    .snac1_stick(an_stick1), .snac2_stick(an_stick2), .snac1_trig(an_trig1),
     .bank1(an_bank1), .bank2(an_bank2), .bank3(an_bank3)
 );
 `endif

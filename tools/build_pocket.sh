@@ -33,6 +33,8 @@ cp rtl/dsb/mpeg_tab.mem "$fpga/"
     if [ -n "$NOSOUND" ]; then echo '`define M1_NO_SOUND'; fi
     # ANALOGIZER=1: RGBS 15 kHz on the Analogizer, without cheats to make room
     if [ -n "$ANALOGIZER" ]; then echo '`define M1_ANALOGIZER'; echo '`define M1_NO_CHEATS'; fi
+    # SNAC=psx: PlayStation pads instead of SNES
+    if [ "$SNAC" = psx ]; then echo '`define M1_SNAC_PSX'; fi
 } > "$fpga/m1_build.vh"
 if [ -n "$NOSOUND" ]; then echo "Build without the sound board (NOSOUND)"; fi
 if command -v cygpath >/dev/null 2>&1; then mount=$(cygpath -w "$root"); else mount=$root; fi

@@ -35,3 +35,10 @@ The pin module `m1_analogizer.sv` is not covered by that bench.
 
 ## Credits
 Converter by retrorepair, carried by alphanu1's sega-model1-mister (GPL-3.0-or-later).
+
+
+## PSX variant
+`SNAC=psx ANALOGIZER=1 sh tools/build_pocket.sh` makes `RndMnkIII.Model1_Analogizer_PSX`: two PlayStation pads instead of SNES (the framework's reader, `analogizer_psx.sv` and `dualshock_controller.v`). Press the pad's ANALOG button for the sticks.
+Left stick: wheel / flight stick. R2 / L2 or right stick up / down: accelerator / brake (the right stick is analog). Cross: accelerator, Square: brake, L1 / R1: shift.
+Bench: `sim/analogizer/tb_psx_pad.sv`.
+`dualshock_controller.v` (K. Degawa and others) is marked freeware for non-commercial use, which the GPL does not allow to combine: settle this before publishing a release.

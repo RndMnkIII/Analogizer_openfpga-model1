@@ -8,7 +8,8 @@
 //   RING = 32  273/274 lines a field, 15.75 kHz   (32 M10K)
 `default_nettype none
 
-module m1_analogizer #(parameter int unsigned RING = 16) (
+// SNAC_PSX = 0: two SNES pads (m1_snes_pad). 1: two PlayStation pads with sticks (m1_psx_pad).
+module m1_analogizer #(parameter int unsigned RING = 16, parameter bit SNAC_PSX = 1'b0) (
     input  wire        clk,            // 74.25 MHz
     input  wire        rst_n,
 
@@ -18,9 +19,14 @@ module m1_analogizer #(parameter int unsigned RING = 16) (
     input  wire [23:0] rgb,
 
     input  wire [7:4]  bank0_in,       // SNAC data
-    output wire [15:0] snac1_key,      // SNES pads, in cont_key order
+    output wire [15:0] snac1_key,      // SNAC pads, in cont_key order
     output wire [15:0] snac2_key,
-    output wire        snac_clk2,      // pin30: player 2's clock
+    output wire        snac_p30,       // pin30: SNES player 2's clock / PSX clock
+    output wire        snac_p31,       // pin31: PSX command
+    output wire        snac_p31_oe,
+    output wire [15:0] snac1_stick,    // PSX only: {y, x}, {right, left} triggers
+    output wire [15:0] snac2_stick,
+    output wire [15:0] snac1_trig,
 
     output wire [7:0]  bank1,
     output wire [7:0]  bank2,
@@ -65,12 +71,31 @@ module m1_analogizer #(parameter int unsigned RING = 16) (
 
     assign bank3 = {r, cs, 1'b1};                  // R, composite sync, -
     assign bank2 = {b[0], blank_n, g};
-    wire snac_lat, snac_clk;
-    m1_snes_pad pads (
-        .clk(clk), .rst_n(rst_n), .lat(snac_lat), .sclk(snac_clk),
-        .d1(bank0_in[4]), .d2(bank0_in[5]), .p1_key(snac1_key), .p2_key(snac2_key));
+    wire [1:0] bk1_out;                            // bank1[7:6]
+    generate if (SNAC_PSX) begin : g_psx
+        wire att1, att2, sck, cmd;
+        m1_psx_pad pads (
+            .clk(clk), .rst_n(rst_n), .dat(bank0_in[7]), .sck(sck), .cmd(cmd), .att1(att1), .att2(att2),
+            .p1_key(snac1_key), .p2_key(snac2_key), .p1_stick(snac1_stick), .p2_stick(snac2_stick),
+            .p1_trig(snac1_trig));
+        assign bk1_out     = {att2, att1};
+        assign snac_p30    = sck;
+        assign snac_p31    = cmd;
+        assign snac_p31_oe = 1'b1;
+    end else begin : g_snes
+        wire lat, sclk;
+        m1_snes_pad pads (
+            .clk(clk), .rst_n(rst_n), .lat(lat), .sclk(sclk),
+            .d1(bank0_in[4]), .d2(bank0_in[5]), .p1_key(snac1_key), .p2_key(snac2_key));
+        assign bk1_out     = {lat, sclk};
+        assign snac_p30    = sclk;
+        assign snac_p31    = 1'b0;
+        assign snac_p31_oe = 1'b0;
+        assign snac1_stick = 16'h8080;
+        assign snac2_stick = 16'h8080;
+        assign snac1_trig  = 16'h0000;
+    end endgenerate
 
-    assign bank1 = {snac_lat, snac_clk, dac_clk, b[5:1]};
-    assign snac_clk2 = snac_clk;
+    assign bank1 = {bk1_out, dac_clk, b[5:1]};
 endmodule
 `default_nettype wire

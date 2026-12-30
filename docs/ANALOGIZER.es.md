@@ -35,3 +35,10 @@ El módulo de pines `m1_analogizer.sv` no está cubierto por ese banco.
 
 ## Créditos
 Conversor de retrorepair, incluido en sega-model1-mister de alphanu1 (GPL-3.0-or-later).
+
+
+## Variante PSX
+`SNAC=psx ANALOGIZER=1 sh tools/build_pocket.sh` genera `RndMnkIII.Model1_Analogizer_PSX`: dos mandos de PlayStation en lugar de SNES (el lector del framework, `analogizer_psx.sv` y `dualshock_controller.v`). Pulsa el botón ANALOG del mando para usar los sticks.
+Stick izquierdo: volante / palanca de vuelo. R2 / L2 o stick derecho arriba / abajo: acelerador / freno (el stick derecho es analógico). Cruz: acelerador, Cuadrado: freno, L1 / R1: marchas.
+Banco: `sim/analogizer/tb_psx_pad.sv`.
+`dualshock_controller.v` (K. Degawa y otros) está marcado como freeware no comercial, algo que la GPL no permite combinar: resolverlo antes de publicar una release.

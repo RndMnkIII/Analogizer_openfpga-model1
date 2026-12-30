@@ -23,7 +23,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 local=${M1_LOCAL:-$(cd "$root/.." && pwd)/openfpga-model1-local}   # MAME, ROM sets, references (outside the repository)
 core="$root/core"
 out=${OUT:-"$root/build/sdcard"}       # (OUT=<dir>: somewhere else, to look at a package before it replaces the last one)
-name="RndMnkIII.Model1_Analogizer"
+name="${CORE_NAME:-RndMnkIII.Model1_Analogizer}"
 
 [ -f "$core/output/bitstream.rbf_r" ] || { echo "core/output/bitstream.rbf_r is missing: run tools/build_pocket.sh"; exit 1; }
 # the games: every games/<game>/roms.json whose set is in mame/roms (GAMES="vr vf" to choose)
