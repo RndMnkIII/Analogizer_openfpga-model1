@@ -2,7 +2,7 @@
 name: analogizer
 on:
   push:
-    branches: [analogizer]
+    branches: [main, analogizer]
     paths-ignore: ["**.md"]
   workflow_dispatch:
 permissions:
